@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wycieczka Sąsiedzka - Artur & Ela</title>
+  
+  <style>
+    :root {
+      --primary: #2c3e50;
+      --secondary: #27ae60;
+      --accent: #e67e22;
+      --bg: #f8f9fa;
+      --card-bg: #ffffff;
+      --text: #333333;
+      --border: #e0e0e0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    #loginScreen {
+      max-width: 400px;
+      margin: 60px auto;
+      text-align: center;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+      border: 1px solid var(--border);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+      text-align: left;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+
+    button {
+      background-color: var(--secondary);
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      width: 100%;
+      transition: opacity 0.2s;
+    }
+
+    button:hover { opacity: 0.9; }
+    button.btn-danger { background-color: #e74c3c; width: auto; }
+    button.btn-accent { background-color: var(--accent); width: auto; }
+
+    .user-badge {
+      background: #eef2f5;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.9em;
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    .contact-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: #eef2f5;
+      color: var(--primary);
+      text-decoration: none;
+      font-size: 0.85em;
+      font-weight: bold;
+      border: 1px solid #ccd1d9;
+    }
+
+    ul { list-style-type: none; padding: 0; }
+    li {
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .checklist-item { display: flex; align-items: center; gap: 10px; }
+    .checklist-item input[type="checkbox"] { width: auto; }
+    .completed { text-decoration: line-through; color: #888; }
+
+    .calc-box {
+      background-color: #eef9f1;
+      border: 1px solid #c8e6c9;
+      padding: 15px;
+      border-radius: 6px;
+      margin-top: 15px;
+    }
+
+    .trip-details-section { display: none; }
+    .trip-details-section.active { display: block; }
+
+    .prompt-box {
+      background-color: #fff3cd;
+      border: 1px solid #ffeeba;
+      color: #856404;
+      padding: 15px;
+      border-radius: 6px;
+      text-align: center;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    .sync-status {
+      font-size: 0.8em;
+      color: #7f8c8d;
+      margin-top: 5px;
+    }
+
+    @media print {
+      body { background: white; color: black; padding: 0; }
+      .no-print, button { display: none !important; }
+      .card { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- EKRAN LOGOWANIA -->
+  <div id="loginScreen" class="card">
+    <h2>🔐 Logowanie</h2>
+    <p style="color: #666; font-size: 0.9em;">Panel Wycieczkowy dla Artura i Eli</p>
+    <div class="form-group">
+      <label>Login:</label>
+      <input type="text" id="loginUser" placeholder="Artur lub Ela">
+    </div>
+    <div class="form-group">
+      <label>Hasło:</label>
+      <input type="password" id="loginPass" placeholder="Wpisz hasło">
+    </div>
+    <div style="margin-bottom: 15px; text-align: left;">
+      <label style="font-weight: normal; font-size: 0.9em; cursor: pointer;">
+        <input type="checkbox" id="rememberMe" style="width: auto;" checked> Zapamiętaj mnie na tym telefonie
+      </label>
+    </div>
+    <button onclick="handleLogin()">Zaloguj się</button>
+    <p id="loginError" style="color: red; display: none; margin-top: 10px; font-size: 0.9em;">Błędny login lub hasło!</p>
+  </div>
+
+  <!-- GŁÓWNA APLIKACJA -->
+  <div id="appScreen" style="display: none;">
+    <div class="header-actions" style="display:flex; justify-style:space-between; align-items:center; flex-wrap:wrap; margin-bottom:20px;">
+      <h1>🚌 Organizator Wycieczki</h1>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span class="user-badge" id="currentUserBadge">Zalogowano: -</span>
+        <button class="btn-accent no-print" onclick="window.print()">🖨️ PDF / Drukuj</button>
+        <button class="btn-danger no-print" onclick="logout()">Wyloguj</button>
+      </div>
+    </div>
+
+    <!-- KROK 1: CEL TRASY -->
+    <div class="card">
+      <h2>1. Podstawowe Informacje o Wyjeździe</h2>
+      <div class="grid">
+        <div class="form-group">
+          <label>Cel wycieczki (wymagany):</label>
+          <input type="text" id="tripDestination" placeholder="np. Zakopane" onchange="saveToCloud()">
+        </div>
+        <div class="form-group">
+          <label>Data wyjazdu:</label>
+          <input type="date" id="tripDate" onchange="saveToCloud()">
+        </div>
+        <div class="form-group">
+          <label>Link do nawigacji (Google Maps):</label>
+          <input type="url" id="mapUrl" placeholder="https://maps.google.com/..." onchange="saveToCloud()">
+        </div>
+      </div>
+      
+      <div id="noDestinationPrompt" class="prompt-box">
+        👈 Wpisz <strong>Cel wycieczki</strong> powyżej, aby odblokować resztę opcji!
+      </div>
+
+      <div id="tripLinks" style="display: none; gap: 10px; flex-wrap: wrap; margin-top: 15px;">
+        <a id="navBtn" href="#" target="_blank" class="contact-btn" style="display:none; font-size:1em; padding:8px 12px;">🗺️ Nawigacja Google Maps</a>
+        <a id="weatherBtn" href="#" target="_blank" class="contact-btn" style="font-size:1em; padding:8px 12px;">🌦️ Pogoda na Miejscu</a>
+      </div>
+      <div class="sync-status" id="syncStatus">Stan: Łączenie z chmurą...</div>
+    </div>
+
+    <!-- KROK 2: SEKCJE DYNAMICZNE -->
+    <div id="dynamicSections" class="trip-details-section">
+      <div class="grid">
+        
+        <!-- UCZESTNICY -->
+        <div class="card">
+          <h2>👥 Uczestnicy & Kontakt</h2>
+          <div class="form-group no-print">
+            <input type="text" id="personName" placeholder="Imię i Nazwisko">
+            <input type="tel" id="personPhone" placeholder="Numer telefonu" style="margin-top:5px;">
+            <button onclick="addPerson()" style="margin-top:5px;">Dodaj uczestnika</button>
+          </div>
+          <ul id="peopleList"></ul>
+        </div>
+
+        <!-- KALKULATOR PALIWA -->
+        <div class="card no-print">
+          <h2>🧮 Kalkulator Paliwa</h2>
+          <div class="form-group">
+            <label>Dystans w dwie strony (km):</label>
+            <input type="number" id="calcDistance" value="200" oninput="calculateFuel(); saveToCloud();">
+          </div>
+          <div class="form-group">
+            <label>Średnie spalanie (l/100km):</label>
+            <input type="number" id="calcConsumption" value="7.5" step="0.1" oninput="calculateFuel(); saveToCloud();">
+          </div>
+          <div class="form-group">
+            <label>Cena paliwa za litr (zł):</label>
+            <input type="number" id="calcPrice" value="6.50" step="0.01" oninput="calculateFuel(); saveToCloud();">
+          </div>
+          <div class="calc-box">
+            <strong>Szacowany koszt na 1 auto:</strong> <span id="fuelCostResult">0.00</span> zł
+          </div>
+        </div>
+      </div>
+
+      <!-- CHECKLISTA -->
+      <div class="card">
+        <h2>🎒 Checklista Ekwipunku</h2>
+        <div class="form-group no-print" style="display:flex; gap:10px;">
+          <input type="text" id="checkitemText" placeholder="np. Apteczka, Grill, Woda">
+          <button onclick="addCheckitem()" style="width:auto;">Dodaj</button>
+        </div>
+        <ul id="checklist"></ul>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // DANE LOGOWANIA
+  const USERS = {
+    "artur": "artureczek",
+    "ela": "elunia"
+  };
+
+  // POŁĄCZENIE Z BAZĄ DANYCH
+  const BIN_ID = '6a65eb4eda38895dfe9183c2';
+  const MASTER_KEY = '$2a$10$9homEURM2IWV2paKRQF.Gualn2BQ18Puwb6MvUz/6Ik8Opn2UYP4q';
+
+  let currentUser = null;
+  let state = {
+    destination: '',
+    date: '',
+    mapUrl: '',
+    calcDistance: 200,
+    calcConsumption: 7.5,
+    calcPrice: 6.50,
+    people: [],
+    checklist: [
+      { text: 'Apteczka pierwszej pomocy', done: false },
+      { text: 'Woda i prowiant na drogę', done: false }
+    ]
+  };
+
+  window.onload = function() {
+    const savedUser = localStorage.getItem('logged_user');
+    if (savedUser) {
+      loginSuccess(savedUser);
+    }
+  };
+
+  function handleLogin() {
+    const u = document.getElementById('loginUser').value.trim().toLowerCase();
+    const p = document.getElementById('loginPass').value.trim();
+
+    if (USERS[u] && USERS[u] === p) {
+      if (document.getElementById('rememberMe').checked) {
+        localStorage.setItem('logged_user', u);
+      }
+      loginSuccess(u);
+    } else {
+      document.getElementById('loginError').style.display = 'block';
+    }
+  }
+
+  function loginSuccess(username) {
+    currentUser = username.charAt(0).toUpperCase() + username.slice(1);
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('appScreen').style.display = 'block';
+    document.getElementById('currentUserBadge').innerText = '👤 Zalogowano: ' + currentUser;
+
+    loadFromCloud();
+  }
+
+  function logout() {
+    localStorage.removeItem('logged_user');
+    location.reload();
+  }
+
+  function loadFromCloud() {
+    document.getElementById('syncStatus').innerText = 'Stan: Pobieranie danych... ⏳';
+    fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, {
+      method: 'GET',
+      headers: { 'X-Master-Key': MASTER_KEY }
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.record && Object.keys(data.record).length > 0) {
+        state = data.record;
+      }
+      render();
+      document.getElementById('syncStatus').innerText = 'Stan: Zsynchronizowano z chmurą 🟢';
+    })
+    .catch(() => {
+      document.getElementById('syncStatus').innerText = 'Stan: Błąd pobierania danych 🔴';
+    });
+  }
+
+  function saveToCloud() {
+    state.destination = document.getElementById('tripDestination').value;
+    state.date = document.getElementById('tripDate').value;
+    state.mapUrl = document.getElementById('mapUrl').value;
+    state.calcDistance = parseFloat(document.getElementById('calcDistance').value) || 0;
+    state.calcConsumption = parseFloat(document.getElementById('calcConsumption').value) || 0;
+    state.calcPrice = parseFloat(document.getElementById('calcPrice').value) || 0;
+
+    document.getElementById('syncStatus').innerText = 'Stan: Zapisywanie w chmurze... ⏳';
+
+    fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Master-Key': MASTER_KEY
+      },
+      body: JSON.stringify(state)
+    })
+    .then(res => res.json())
+    .then(() => {
+      document.getElementById('syncStatus').innerText = 'Stan: Zapisano w chmurze 🟢';
+    })
+    .catch(() => {
+      document.getElementById('syncStatus').innerText = 'Stan: Błąd zapisu 🔴';
+    });
+  }
+
+  function updateVisibility() {
+    const dest = (state.destination || '').trim();
+    const dynamicSections = document.getElementById('dynamicSections');
+    const prompt = document.getElementById('noDestinationPrompt');
+    const links = document.getElementById('tripLinks');
+    const navBtn = document.getElementById('navBtn');
+    const weatherBtn = document.getElementById('weatherBtn');
+
+    if (dest.length > 0) {
+      dynamicSections.classList.add('active');
+      prompt.style.display = 'none';
+      links.style.display = 'flex';
+      weatherBtn.href = `https://www.google.com/search?q=pogoda+${encodeURIComponent(dest)}`;
+      
+      if (state.mapUrl) {
+        navBtn.href = state.mapUrl;
+        navBtn.style.display = 'inline-flex';
+      } else {
+        navBtn.style.display = 'none';
+      }
+    } else {
+      dynamicSections.classList.remove('active');
+      prompt.style.display = 'block';
+      links.style.display = 'none';
+    }
+  }
+
+  function render() {
+    document.getElementById('tripDestination').value = state.destination || '';
+    document.getElementById('tripDate').value = state.date || '';
+    document.getElementById('mapUrl').value = state.mapUrl || '';
+    document.getElementById('calcDistance').value = state.calcDistance || 200;
+    document.getElementById('calcConsumption').value = state.calcConsumption || 7.5;
+    document.getElementById('calcPrice').value = state.calcPrice || 6.50;
+
+    updateVisibility();
+
+    const peopleList = document.getElementById('peopleList');
+    peopleList.innerHTML = '';
+    (state.people || []).forEach((p, idx) => {
+      const li = document.createElement('li');
+      li.innerHTML = `
+        <div>
+          <strong>${p.name}</strong>
+          ${p.phone ? `<br><a href="tel:${p.phone}" class="contact-btn">📞 ${p.phone}</a>` : ''}
+        </div>
+        <button class="btn-danger no-print" onclick="removePerson(${idx})">✕</button>
+      `;
+      peopleList.appendChild(li);
+    });
+
+    const checklist = document.getElementById('checklist');
+    checklist.innerHTML = '';
+    (state.checklist || []).forEach((item, idx) => {
+      const li = document.createElement('li');
+      li.className = 'checklist-item';
+      li.innerHTML = `
+        <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleCheckitem(${idx})">
+        <span class="${item.done ? 'completed' : ''}">${item.text}</span>
+        <button class="btn-danger no-print" style="margin-left:auto;" onclick="removeCheckitem(${idx})">✕</button>
+      `;
+      checklist.appendChild(li);
+    });
+
+    calculateFuel();
+  }
+
+  function addPerson() {
+    const nameInput = document.getElementById('personName');
+    const phoneInput = document.getElementById('personPhone');
+
+    if (nameInput.value.trim()) {
+      if (!state.people) state.people = [];
+      state.people.push({ name: nameInput.value.trim(), phone: phoneInput.value.trim() });
+      nameInput.value = '';
+      phoneInput.value = '';
+      saveToCloud();
+      render();
+    }
+  }
+
+  function removePerson(idx) {
+    state.people.splice(idx, 1);
+    saveToCloud();
+    render();
+  }
+
+  function addCheckitem() {
+    const input = document.getElementById('checkitemText');
+    if (input.value.trim()) {
+      if (!state.checklist) state.checklist = [];
+      state.checklist.push({ text: input.value.trim(), done: false });
+      input.value = '';
+      saveToCloud();
+      render();
+    }
+  }
+
+  function toggleCheckitem(idx) {
+    state.checklist[idx].done = !state.checklist[idx].done;
+    saveToCloud();
+    render();
+  }
+
+  function removeCheckitem(idx) {
+    state.checklist.splice(idx, 1);
+    saveToCloud();
+    render();
+  }
+
+  function calculateFuel() {
+    const dist = parseFloat(document.getElementById('calcDistance').value) || 0;
+    const cons = parseFloat(document.getElementById('calcConsumption').value) || 0;
+    const price = parseFloat(document.getElementById('calcPrice').value) || 0;
+    const totalCost = (dist / 100) * cons * price;
+    document.getElementById('fuelCostResult').innerText = totalCost.toFixed(2);
+  }
+</script>
+</body>
+</html>
